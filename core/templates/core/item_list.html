@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ kind|title }} Items{% endblock %}
+{% block content %}
+    <h1>{{ kind|title }} Items</h1>
+
+    <form method="get" class="search-bar">
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by name...">
+        <button type="submit" class="btn btn-secondary">Search</button>
+        <a href="{% url 'item_list' %}?kind=lost" class="tab {% if kind == 'lost' %}active{% endif %}">Lost</a>
+        <a href="{% url 'item_list' %}?kind=found" class="tab {% if kind == 'found' %}active{% endif %}">Found</a>
+    </form>
+
+    <div class="card-grid">
+        {% for item in items %}
+            <a class="card" href="{% url 'item_detail' kind=kind pk=item.pk %}">
+                {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+                <h3>{{ item.name }}</h3>
+
+                <p>
+                    {{ item.location }} &middot;
+                        {% if kind == 'lost' %}
+                            {{ item.date_lost }}
+                        {% else %}
+                            {{ item.date_found }}
+                        {% endif %}
+                </p>
+
+                <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+            </a>
+        {% empty %}
+            <p class="muted">No items found.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

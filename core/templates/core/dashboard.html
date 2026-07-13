@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+    <h1>My Dashboard</h1>
+
+    <section>
+        <h2>My Lost Item Reports</h2>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Date Lost</th><th>Location</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for item in my_lost %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.date_lost }}</td>
+                    <td>{{ item.location }}</td>
+                    <td><span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                    <td><a href="{% url 'item_detail' kind='lost' pk=item.pk %}">View</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">You haven't reported any lost items yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>My Found Item Reports</h2>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Date Found</th><th>Location</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for item in my_found %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.date_found }}</td>
+                    <td>{{ item.location }}</td>
+                    <td><span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                    <td><a href="{% url 'item_detail' kind='found' pk=item.pk %}">View</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">You haven't reported any found items yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

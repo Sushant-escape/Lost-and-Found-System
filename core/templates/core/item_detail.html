@@ -1,0 +1,90 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+    <h1>{{ item.name }}</h1>
+    <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+
+    <div class="detail-layout">
+        {% if item.image %}
+            <img class="detail-image" src="{{ item.image.url }}" alt="{{ item.name }}">
+        {% endif %}
+        <dl class="detail-facts">
+            <dt>Description</dt><dd>{{ item.description|default:"—" }}</dd>
+            <dt>Color</dt><dd>{{ item.color|default:"—" }}</dd>
+            <dt>Location</dt><dd>{{ item.location }}</dd>
+        <dt>Date</dt>
+        <dd>
+            {% if kind == 'lost' %}
+                {{ item.date_lost }}
+            {% else %}
+                {{ item.date_found }}
+            {% endif %}
+        </dd> 
+
+        <dt>Reported by</dt>
+        <dd>
+            {% if kind == 'lost' %}
+                {{ item.reported_by }}
+            {% else %}
+                {{ item.placed_by }}
+            {% endif %}
+        </dd>
+
+
+        </dl>
+    </div>
+
+    {% if kind == 'lost' %}
+        <section>
+            <h2>Possible Matches (MatchEngine)</h2>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'generate_matches' pk=item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Re-run MatchEngine</button>
+                </form>
+            {% endif %}
+            <table class="data-table">
+                <thead><tr><th>Found Item</th><th>Location</th><th>Match Score</th><th>Verified</th><th></th></tr></thead>
+                <tbody>
+                {% for m in matches %}
+                    <tr>
+                        <td><a href="{% url 'item_detail' kind='found' pk=m.found_item.pk %}">{{ m.found_item.name }}</a></td>
+                        <td>{{ m.found_item.location }}</td>
+                        <td>{{ m.match_score|floatformat:2 }}</td>
+                        <td>{% if m.verified %}✅{% else %}pending{% endif %}</td>
+                        <td>
+                            {% if not m.verified %}
+                                <form method="post" action="{% url 'confirm_match' pk=m.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-link">This is my item</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="muted">No matches generated yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <section>
+            <h2>Linked Lost-Item Matches</h2>
+            <table class="data-table">
+                <thead><tr><th>Lost Item</th><th>Location</th><th>Match Score</th><th>Verified</th></tr></thead>
+                <tbody>
+                {% for m in matches %}
+                    <tr>
+                        <td><a href="{% url 'item_detail' kind='lost' pk=m.lost_item.pk %}">{{ m.lost_item.name }}</a></td>
+                        <td>{{ m.lost_item.location }}</td>
+                        <td>{{ m.match_score|floatformat:2 }}</td>
+                        <td>{% if m.verified %}✅{% else %}pending{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="muted">No matches generated yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}

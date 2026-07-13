@@ -1,0 +1,121 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+    <h1>Admin Dashboard</h1>
+
+    <section class="stat-cards">
+        <div class="stat-card"><span>{{ stats.total_lost }}</span><label>Lost Items</label></div>
+        <div class="stat-card"><span>{{ stats.total_found }}</span><label>Found Items</label></div>
+        <div class="stat-card"><span>{{ stats.total_matches }}</span><label>Matches Generated</label></div>
+        <div class="stat-card"><span>{{ stats.verified_matches }}</span><label>Verified Claims</label></div>
+    </section>
+
+    <section class="grid-2">
+        <canvas id="lostStatusChart" height="220"></canvas>
+        <canvas id="foundStatusChart" height="220"></canvas>
+    </section>
+
+    <section>
+        <h2>Pending Claims to Verify</h2>
+        <table class="data-table">
+            <thead><tr><th>Lost Item</th><th>Found Item</th><th>Score</th><th></th></tr></thead>
+            <tbody>
+            {% for m in pending_matches %}
+                <tr>
+                    <td>{{ m.lost_item.name }}</td>
+                    <td>{{ m.found_item.name }}</td>
+                    <td>{{ m.match_score|floatformat:2 }}</td>
+                    <td>
+                        <form method="post" action="{% url 'admin_verify_claim' pk=m.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">Verify Claim</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No pending claims.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>All Lost Item Reports</h2>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Reported by</th><th>Status</th><th>Update Status</th></tr></thead>
+            <tbody>
+            {% for item in lost_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.reported_by }}</td>
+                    <td><span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                    <td>
+                        <form method="post" action="{% url 'admin_update_status' kind='lost' pk=item.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <select name="status">
+                                {% for value, label in item.STATUS_CHOICES %}
+                                    <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn-link">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No lost items.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>All Found Item Reports</h2>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Placed by</th><th>Status</th><th>Update Status</th></tr></thead>
+            <tbody>
+            {% for item in found_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.placed_by }}</td>
+                    <td><span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                    <td>
+                        <form method="post" action="{% url 'admin_update_status' kind='found' pk=item.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <select name="status">
+                                {% for value, label in item.STATUS_CHOICES %}
+                                    <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn-link">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No found items.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        const lostByStatus = {{ stats.lost_by_status|safe }};
+        const foundByStatus = {{ stats.found_by_status|safe }};
+
+        new Chart(document.getElementById('lostStatusChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(lostByStatus),
+                datasets: [{ label: 'Lost Items by Status', data: Object.values(lostByStatus) }]
+            }
+        });
+
+        new Chart(document.getElementById('foundStatusChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(foundByStatus),
+                datasets: [{ label: 'Found Items by Status', data: Object.values(foundByStatus) }]
+            }
+        });
+    </script>
+{% endblock %}

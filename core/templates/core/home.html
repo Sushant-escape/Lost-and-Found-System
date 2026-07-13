@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}Home - Lost &amp; Found System{% endblock %}
+{% block content %}
+    <section class="hero">
+        <h1>Lost something? Found something?</h1>
+        <p>Report it here and our MatchEngine will try to connect lost items with found ones automatically.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{% url 'report_lost' %}">Report a Lost Item</a>
+            <a class="btn btn-secondary" href="{% url 'report_found' %}">Report a Found Item</a>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div>
+            <h2>Recently Lost</h2>
+            <div class="card-grid">
+                {% for item in recent_lost %}
+                    <a class="card" href="{% url 'item_detail' kind='lost' pk=item.pk %}">
+                        {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.location }} &middot; {{ item.date_lost }}</p>
+                        <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+                    </a>
+                {% empty %}
+                    <p class="muted">No lost items reported yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <h2>Recently Found</h2>
+            <div class="card-grid">
+                {% for item in recent_found %}
+                    <a class="card" href="{% url 'item_detail' kind='found' pk=item.pk %}">
+                        {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.location }} &middot; {{ item.date_found }}</p>
+                        <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+                    </a>
+                {% empty %}
+                    <p class="muted">No found items reported yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

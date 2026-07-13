@@ -1,0 +1,12 @@
+{% extends 'core/base.html' %}
+{% block title %}Report a Found Item{% endblock %}
+{% block content %}
+    <section class="form-page">
+        <h1>Report a Found Item</h1>
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Submit Report</button>
+        </form>
+    </section>
+{% endblock %}
